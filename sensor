@@ -1,0 +1,162 @@
+#include <stdio.h>
+#include <string.h>
+
+union Reading
+{
+    int intValue;
+    float floatValue;
+};
+
+struct Sensor
+{
+    int id;
+    char name[50];
+    int type;   
+    union Reading value;
+};
+
+void readSensor(struct Sensor *s);
+void displaySensor(struct Sensor s);
+void updateSensor(struct Sensor *s);
+void compareSensor(struct Sensor s1, struct Sensor s2);
+void resetSensor(struct Sensor *s);
+
+
+void displayReading(union Reading r, int type);
+
+
+void updateReading(union Reading *r, int type);
+
+int main()
+{
+    struct Sensor s1, s2;
+
+    printf("Enter First Sensor Details\n");
+    readSensor(&s1);
+
+    printf("\nEnter Second Sensor Details\n");
+    readSensor(&s2);
+
+    printf("\nSensor 1 Details\n");
+    displaySensor(s1);
+
+    printf("\nSensor 2 Details\n");
+    displaySensor(s2);
+
+    printf("\nUpdating First Sensor...\n");
+    updateSensor(&s1);
+
+    printf("\nUpdated Sensor Details\n");
+    displaySensor(s1);
+
+    printf("\nComparing Sensors...\n");
+    compareSensor(s1, s2);
+
+    printf("\nResetting First Sensor...\n");
+    resetSensor(&s1);
+
+    printf("\nAfter Reset\n");
+    displaySensor(s1);
+
+    return 0;
+}
+
+void readSensor(struct Sensor *s)
+{
+    printf("Enter Sensor ID : ");
+    scanf("%d", &s->id);
+
+    printf("Enter Sensor Name : ");
+    scanf("%s", s->name);
+
+    printf("Choose Reading Type\n");
+    printf("1. Integer\n");
+    printf("2. Float\n");
+    printf("Choice : ");
+    scanf("%d", &s->type);
+
+    if(s->type == 1)
+    {
+        printf("Enter Integer Reading : ");
+        scanf("%d", &s->value.intValue);
+    }
+    else
+    {
+        printf("Enter Float Reading : ");
+        scanf("%f", &s->value.floatValue);
+    }
+}
+
+
+void displayReading(union Reading r, int type)
+{
+    if(type == 1)
+        printf("%d\n", r.intValue);
+    else
+        printf("%.2f\n", r.floatValue);
+}
+
+
+void displaySensor(struct Sensor s)
+{
+    printf("ID : %d\n", s.id);
+    printf("Name : %s\n", s.name);
+    printf("Reading : ");
+    displayReading(s.value, s.type);
+}
+
+
+void updateReading(union Reading *r, int type)
+{
+    if(type == 1)
+    {
+        printf("Enter Updated Integer Value : ");
+        scanf("%d", &r->intValue);
+    }
+    else
+    {
+        printf("Enter Updated Float Value : ");
+        scanf("%f", &r->floatValue);
+    }
+}
+
+
+void updateSensor(struct Sensor *s)
+{
+    updateReading(&s->value, s->type);
+}
+
+void compareSensor(struct Sensor s1, struct Sensor s2)
+{
+    if(s1.type != s2.type)
+    {
+        printf("Different reading types. Cannot compare.\n");
+        return;
+    }
+
+    if(s1.type == 1)
+    {
+        if(s1.value.intValue == s2.value.intValue)
+            printf("Both integer readings are equal.\n");
+        else
+            printf("Integer readings are different.\n");
+    }
+    else
+    {
+        if(s1.value.floatValue == s2.value.floatValue)
+            printf("Both float readings are equal.\n");
+        else
+            printf("Float readings are different.\n");
+    }
+}
+
+
+void resetSensor(struct Sensor *s)
+{
+    if(s->type == 1)
+        s->value.intValue = 0;
+    else
+        s->value.floatValue = 0.0;
+
+    printf("Sensor reading reset successfully.\n");
+}
